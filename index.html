@@ -71,7 +71,8 @@ body{
   margin:40px 0 10px;
 }
 
-.share a{
+.share a,
+.share button{
   text-decoration:none;
   padding:12px 22px;
   border-radius:30px;
@@ -82,9 +83,11 @@ body{
 
 .whatsapp{background:#25D366}
 .facebook{background:#1877F2}
-.instagram{background:#E1306C}
+.instagram{background:#E1306C;border:0;font:inherit;font-weight:600;cursor:pointer}
+.share-status{text-align:center;margin:0}
 
-.share a:hover{opacity:.85;transform:scale(1.05)}
+.share a:hover,
+.share button:hover{opacity:.85;transform:scale(1.05)}
 
 @media(max-width:600px){
   .header h1{font-size:30px}
@@ -134,14 +137,44 @@ body{
 
     <!-- BOTÕES DE COMPARTILHAR -->
     <div class="share">
-      <a class="whatsapp" href="https://wa.me/?text=Veja%20essa%20homenagem%20aos%20meus%20amigos:%20" onclick="this.href+=encodeURIComponent(window.location.href)" target="_blank">WhatsApp</a>
-      <a class="facebook" href="https://www.facebook.com/sharer/sharer.php?u=" onclick="this.href+=encodeURIComponent(window.location.href)" target="_blank">Facebook</a>
-      <a class="instagram" href="#" onclick="navigator.clipboard.writeText(window.location.href); alert('Link copiado! Cole no Instagram.'); return false;">Instagram</a>
+      <a class="whatsapp" href="https://wa.me/?text=Veja%20essa%20homenagem%20aos%20meus%20amigos:%20" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a class="facebook" href="https://www.facebook.com/sharer/sharer.php?u=" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <button type="button" class="instagram">Copiar link para Instagram</button>
     </div>
+    <p class="share-status" id="share-status" role="status"></p>
 
   </div>
 
 </div>
 
+<script>
+  (() => {
+    const configureShare = (selector, parameter) => {
+      const link = document.querySelector(selector);
+      const update = () => {
+        const shareUrl = new URL(link.href);
+        shareUrl.searchParams.set(parameter, window.location.href);
+        link.href = shareUrl.toString();
+      };
+      update();
+      link.addEventListener('click', update);
+    };
+
+    configureShare('.share .whatsapp', 'text');
+    configureShare('.share .facebook', 'u');
+
+    const copyButton = document.querySelector('.share .instagram');
+    const status = document.getElementById('share-status');
+    copyButton.addEventListener('click', async () => {
+      status.textContent = '';
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        status.textContent = 'Link copiado. Cole no Instagram.';
+      } catch {
+        status.textContent = 'Não foi possível copiar automaticamente. Copie o endereço da página na barra do navegador.';
+      }
+    });
+  })();
+</script>
 </body>
 </html>
